@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ title|default:paint.title }} — Арт-галерея{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-6">
+        {% if paint.uploaded_image %}
+            <img src="{{ paint.uploaded_image.url }}"
+                 class="img-fluid rounded artwork-image"
+                 alt="{{ paint.title }}">
+        {% elif paint.image %}
+            <img src="{{ paint.image }}"
+                 class="img-fluid rounded artwork-image"
+                 alt="{{ paint.title }}">
+        {% else %}
+            <p class="text-muted">Изображение отсутствует.</p>
+        {% endif %}
+    </div>
+    <div class="col-lg-6">
+        <h1 class="page-title">{{ paint.title }}</h1>
+        <p><strong>Автор работы:</strong> {{ paint.artist }}</p>
+        <p><strong>Художник коллекции:</strong>
+            <a class="link-dark link-underline-opacity-0 link-underline-opacity-75-hover" href="{{ paint.collection.artist.get_absolute_url }}">
+                {{ paint.collection.artist.name }}
+            </a>
+        </p>
+        <p><strong>Год создания:</strong> {{ paint.year }}</p>
+        <p><strong>Век:</strong> {{ paint.century }}</p>
+        <p><strong>Размер:</strong> {{ paint.size|default:"Не указан" }}</p>
+        <p><strong>Техника:</strong> {{ paint.technic|default:"Не указана" }}</p>
+        <p><strong>Материал:</strong> {{ paint.material|default:"Не указан" }}</p>
+        <p><strong>Коллекция:</strong>
+            <a class="link-dark link-underline-opacity-0 link-underline-opacity-75-hover" href="{% url 'collections:detail' paint.collection_id %}">
+                {{ paint.collection.name }}
+            </a>
+        </p>
+        <a href="{% url 'paints:update' paint.pk %}"
+           class="btn btn-primary">Редактировать</a>
+        <a href="{% url 'paints:delete' paint.pk %}"
+           class="btn btn-outline-danger">Удалить</a>
+        <a href="{% url 'paints:list' %}"
+           class="btn btn-outline-secondary">К списку работ</a>
+    </div>
+</div>
+{% endblock %}

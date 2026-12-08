@@ -1,0 +1,27 @@
+<div class="col-md-6 col-lg-4">
+    <article class="card h-100 artwork-card">
+        {% if paint.uploaded_image %}
+            <img src="{{ paint.uploaded_image.url }}"
+                 class="card-img-top artwork-card-image"
+                 alt="{{ paint.title }}">
+        {% elif paint.image %}
+            <img src="{{ paint.image }}"
+                 class="card-img-top artwork-card-image"
+                 alt="{{ paint.title }}">
+        {% endif %}
+        <div class="card-body">
+            <h2 class="h5 card-title"><a class="link-dark link-underline-opacity-0 link-underline-opacity-75-hover" href="{{ paint.get_absolute_url }}">{{ paint.title }}</a></h2>
+            <p class="card-text text-muted">{{ paint.artist }}</p>
+            <p class="small text-muted">{{ paint.collection_name }}</p>
+            <p class="mb-3">
+                <span class="badge text-bg-secondary">
+                    {{ paint.year }} г.
+                </span>
+            </p>
+            <a href="{{ paint.get_absolute_url }}"
+               class="btn btn-outline-primary">Подробнее</a>
+            <a href="{% url 'paints:update' paint.pk %}"
+               class="btn btn-outline-secondary">Изменить</a>
+        </div>
+    </article>
+</div>

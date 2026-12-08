@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ title|default:artist.name }} — Арт-галерея{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ artist.name }}</h1>
+<p class="lead">{{ artist.biography|default:"Биография пока не добавлена." }}</p>
+<h2 class="h4 mt-4">Коллекции художника</h2>
+<div class="row g-3">
+    {% for collection in collections %}
+        <div class="col-md-6">
+            <article class="card h-100 artwork-card">
+                <div class="card-body">
+                    <h3 class="h5"><a class="link-dark link-underline-opacity-0 link-underline-opacity-75-hover" href="{% url 'collections:detail' collection.pk %}">{{ collection.name }}</a></h3>
+                    <p class="text-muted">
+                        {{ collection.description|default:"Описание отсутствует." }}
+                    </p>
+                    <a href="{% url 'collections:detail' collection.pk %}"
+                       class="btn btn-outline-primary">Открыть коллекцию</a>
+                </div>
+            </article>
+        </div>
+    {% empty %}
+        <p class="text-muted">У художника пока нет коллекций.</p>
+    {% endfor %}
+</div>
+<a href="{% url 'artists:list' %}"
+   class="btn btn-outline-secondary mt-3">К списку художников</a>
+{% endblock %}

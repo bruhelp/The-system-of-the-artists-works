@@ -1,0 +1,34 @@
+{% if is_paginated %}
+<nav aria-label="Навигация по страницам" class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="{% querystring page=page_obj.previous_page_number %}">
+                    Назад
+                </a>
+            </li>
+        {% endif %}
+        {% for page_number in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_number == page_obj.number %}active{% endif %}">
+                {% if page_number == page_obj.number %}
+                    <span class="page-link">{{ page_number }}</span>
+                {% else %}
+                    <a class="page-link"
+                       href="{% querystring page=page_number %}">
+                        {{ page_number }}
+                    </a>
+                {% endif %}
+            </li>
+        {% endfor %}
+        {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link"
+                   href="{% querystring page=page_obj.next_page_number %}">
+                    Далее
+                </a>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}

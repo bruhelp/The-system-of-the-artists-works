@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ title|default:collection.name }} — Арт-галерея{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ collection.name }}</h1>
+<p class="lead">{{ collection.description|default:"Описание отсутствует." }}</p>
+<p><strong>Художник:</strong>
+    <a class="link-dark link-underline-opacity-0 link-underline-opacity-75-hover" href="{{ collection.artist.get_absolute_url }}">{{ collection.artist.name }}</a>
+</p>
+<h2 class="h4 mt-4">Произведения коллекции</h2>
+<ul class="list-group mb-3">
+    {% for paint in paints %}
+        <li class="list-group-item d-flex justify-content-between">
+            <a class="link-dark link-underline-opacity-0 link-underline-opacity-75-hover" href="{{ paint.get_absolute_url }}">
+                {{ paint.title }}
+            </a>
+            <span class="text-muted">{{ paint.artist }} · {{ paint.year }}</span>
+        </li>
+    {% empty %}
+        <li class="list-group-item text-muted">
+            В этой коллекции пока нет работ.
+        </li>
+    {% endfor %}
+</ul>
+<a href="{% url 'collections:list' %}"
+   class="btn btn-outline-secondary">К списку коллекций</a>
+{% endblock %}
