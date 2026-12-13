@@ -4,7 +4,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-center">
     <h1 class="page-title">Галерейные коллекции</h1>
-    {% if user.is_authenticated %}
+    {% if user.is_authenticated and user.artist_profile or is_gallery_manager %}
         <a class="btn btn-primary" href="{% url 'collections:create' %}">
             Создать коллекцию
         </a>

@@ -12,9 +12,10 @@ class PaintAdmin(admin.ModelAdmin):
         "year",
         "century",
         "collection",
+        "status",
     )
     list_display_links = ("title",)
-    list_filter = ("century", "year", "collection")
+    list_filter = ("status", "century", "year", "collection")
     search_fields = ("title", "artist", "collection__name")
     ordering = ("-year", "title")
     list_per_page = 25

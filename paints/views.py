@@ -58,7 +58,7 @@ class PaintListView(DataMixin, ListView):
             self.last_year = cleaned_data.get("max_year")
             self.sort = cleaned_data.get("sort") or "year"
 
-        paints = Paint.objects.search(self.query).select_related(
+        paints = Paint.objects.active().search(self.query).select_related(
             "collection"
         )
         if self.collection_name:
@@ -112,6 +112,7 @@ class PaintListView(DataMixin, ListView):
             max_year=self.last_year or "",
             sort=self.sort,
             error=filter_error,
+            active_paints_count=Paint.objects.active().count(),
         )
 
 
@@ -125,7 +126,7 @@ class PaintDetailView(DataMixin, DetailView):
     slug_url_kwarg = "slug"
 
     def get_queryset(self):
-        return Paint.objects.select_related(
+        return Paint.objects.active().select_related(
             "collection",
             "collection__artist",
         )
@@ -140,7 +141,7 @@ class PaintDetailView(DataMixin, DetailView):
 
 def paint_detail_by_id(request, paint_id):
     """Перенаправить старый адрес с ID на адрес со slug."""
-    paint = get_object_or_404(Paint, pk=paint_id)
+    paint = get_object_or_404(Paint.objects.active(), pk=paint_id)
     return redirect(paint.get_absolute_url(), permanent=True)
 
 
@@ -154,7 +155,7 @@ def paint_search(request):
     if form_valid:
         first_year = form.cleaned_data["min_year"]
         last_year = form.cleaned_data["max_year"]
-        paints = Paint.objects.for_year_range(
+        paints = Paint.objects.active().for_year_range(
             first_year,
             last_year,
         ).order_by("year", "title").values(
@@ -214,7 +215,9 @@ class PaintUpdateView(LoginRequiredMixin, DataMixin, UpdateView):
     title_page = "Редактирование произведения"
 
     def get_queryset(self):
-        queryset = Paint.objects.select_related("collection__artist")
+        queryset = Paint.objects.active().select_related(
+            "collection__artist"
+        )
         user = self.request.user
         if user.is_superuser or user.has_perm("paints.manage_all_paints"):
             return queryset
@@ -260,5 +263,36 @@ def paint_delete(request, paint_id):
     return render(
         request,
         "paints/paint_confirm_delete.html",
+        {"paint": paint},
+    )
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def paint_archive(request, paint_id):
+    """Снять свою работу с учёта, сохранив запись в базе."""
+    queryset = Paint.objects.select_related("collection__artist")
+    if not (
+        request.user.is_superuser
+        or request.user.has_perm("paints.manage_all_paints")
+    ):
+        queryset = queryset.filter(collection__artist__user=request.user)
+    paint = get_object_or_404(
+        queryset.active(),
+        pk=paint_id,
+    )
+
+    if request.method == "POST":
+        paint.status = Paint.STATUS_ARCHIVED
+        paint.save(update_fields=["status"])
+        messages.success(
+            request,
+            "Произведение снято с учёта и перемещено в архив.",
+        )
+        return redirect("paints:list")
+
+    return render(
+        request,
+        "paints/paint_confirm_archive.html",
         {"paint": paint},
     )

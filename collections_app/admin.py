@@ -1,5 +1,5 @@
 from django.contrib import admin
-from django.db.models import Count
+from django.db.models import Count, Q
 
 from paints.models import Paint
 from .models import Collection
@@ -38,4 +38,9 @@ class CollectionAdmin(admin.ModelAdmin):
 
     def get_queryset(self, request):
         queryset = super().get_queryset(request)
-        return queryset.annotate(paints_count=Count("paints"))
+        return queryset.annotate(
+            paints_count=Count(
+                "paints",
+                filter=Q(paints__status=Paint.STATUS_ACTIVE),
+            )
+        )

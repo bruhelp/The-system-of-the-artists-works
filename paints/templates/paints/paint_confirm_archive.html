@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Снятие произведения с учёта — Арт-галерея{% endblock %}
+{% block content %}
+<h1 class="page-title">Снятие произведения с учёта</h1>
+<p>Вы действительно хотите снять «{{ paint.title }}» с учёта?</p>
+<p class="text-muted">
+    Запись останется в базе данных, но перестанет отображаться в каталоге.
+</p>
+<form method="post">
+    {% csrf_token %}
+    <button class="btn btn-warning" type="submit">Снять с учёта</button>
+    <a class="btn btn-outline-secondary"
+       href="{{ paint.get_absolute_url }}">Отмена</a>
+</form>
+{% endblock %}

@@ -1,6 +1,7 @@
 """Формы каталога и произведений искусства."""
 from django import forms
 from django.core.exceptions import ValidationError
+from django.utils import timezone
 
 from collections_app.models import Collection
 from .models import Paint
@@ -125,6 +126,7 @@ class PaintForm(forms.ModelForm):
         max_length=500,
         label="Ссылка на изображение",
         help_text="Необязательная внешняя ссылка на изображение.",
+        assume_scheme="https",
         widget=forms.URLInput(attrs={"class": "form-control"}),
     )
     uploaded_image = forms.ImageField(
@@ -203,3 +205,35 @@ class PaintForm(forms.ModelForm):
         if not artist:
             raise ValidationError("Укажите имя художника.")
         return artist
+
+    def clean_year(self):
+        year = self.cleaned_data["year"]
+        if year > timezone.now().year:
+            raise ValidationError(
+                "Год создания не может быть больше текущего года."
+            )
+        return year
+
+    def clean(self):
+        cleaned_data = super().clean()
+        title = cleaned_data.get("title")
+        artist = cleaned_data.get("artist")
+        year = cleaned_data.get("year")
+        collection = cleaned_data.get("collection")
+        if not all((title, artist, year, collection)):
+            return cleaned_data
+
+        duplicates = Paint.objects.active().filter(
+            title__iexact=title,
+            artist__iexact=artist,
+            year=year,
+            collection=collection,
+        )
+        if self.instance.pk:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise ValidationError(
+                "Такое произведение уже находится в учёте "
+                "в этой коллекции."
+            )
+        return cleaned_data

@@ -1,28 +1,97 @@
 {% extends "base.html" %}
-{% block title %}Мой профиль{% endblock %}
+{% block title %}Личный кабинет{% endblock %}
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-5">
-        <h1 class="page-title">Мой профиль</h1>
-        <div class="mb-3">
-            <label class="form-label">Логин</label>
-            <input class="form-control" value="{{ object.username }}" readonly>
+<div class="account-container mx-auto">
+    <header class="d-flex align-items-center gap-3 mb-4">
+        <div class="account-profile-avatar rounded-circle text-bg-primary
+                    d-flex align-items-center justify-content-center
+                    flex-shrink-0">
+            {{ object.display_name|default:object.username|first|upper }}
         </div>
-        <form method="post">
-            {% csrf_token %}
-            {% for field in form %}
-                <div class="mb-3">
-                    {{ field.label_tag }}
-                    {{ field }}
-                    {% for error in field.errors %}
-                        <div class="text-danger small">{{ error }}</div>
-                    {% endfor %}
+        <div>
+            <p class="text-uppercase text-secondary small fw-semibold mb-1">
+                Личный кабинет
+            </p>
+            <h1 class="h2 mb-1">
+                {{ object.display_name|default:object.username }}
+            </h1>
+            <p class="text-secondary mb-0">
+                {{ object.email|default:"Электронная почта не указана" }}
+            </p>
+            {% if is_gallery_manager %}
+                <span class="badge rounded-pill text-bg-info mt-2">
+                    Менеджер галереи
+                </span>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="row g-4">
+        <section class="col-lg-7">
+            <div class="card account-card border-0 shadow-sm h-100">
+                <div class="card-body p-4 p-md-5">
+                    <h2 class="h4 mb-1">Данные профиля</h2>
+                    <p class="text-secondary mb-4">
+                        Обновите имя и контактную электронную почту.
+                    </p>
+                    <div class="mb-4">
+                        <label class="form-label" for="account-username">
+                            Логин
+                        </label>
+                        <input id="account-username" class="form-control
+                               bg-body-secondary"
+                               value="{{ object.username }}" readonly>
+                        <div class="form-text">
+                            Логин нельзя изменить.
+                        </div>
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                {{ field.label_tag }}
+                                {{ field }}
+                                {% for error in field.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ error }}
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% endfor %}
+                        <button class="btn btn-primary px-4" type="submit">
+                            Сохранить изменения
+                        </button>
+                    </form>
                 </div>
-            {% endfor %}
-            <button class="btn btn-primary" type="submit">
-                Сохранить изменения
-            </button>
-        </form>
+            </div>
+        </section>
+        <aside class="col-lg-5">
+            <div class="card account-card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <div class="account-security-icon rounded-circle
+                                d-flex align-items-center justify-content-center
+                                text-primary bg-primary-subtle mb-3"
+                         aria-hidden="true">
+                        &#8226;
+                    </div>
+                    <h2 class="h4">Безопасность аккаунта</h2>
+                    <p class="text-secondary mb-4">
+                        Управляйте паролем и завершайте сеанс на этом устройстве.
+                    </p>
+                    <a class="btn btn-outline-primary w-100 mb-3"
+                       href="{% url 'users:password_change' %}">
+                        Сменить пароль
+                    </a>
+                    <form method="post" action="{% url 'users:logout' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-danger w-100"
+                                type="submit">
+                            Выйти из аккаунта
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </aside>
     </div>
 </div>
 {% endblock %}

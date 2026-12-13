@@ -116,5 +116,17 @@ class UserAccountTests(TestCase):
         self.assertContains(anonymous, "Регистрация")
         self.client.force_login(user)
         authenticated = self.client.get("/")
-        self.assertContains(authenticated, "Мой профиль")
-        self.assertContains(authenticated, "Выйти")
+        self.assertContains(authenticated, 'class="profile-avatar"')
+        self.assertNotContains(authenticated, "Сменить пароль")
+        self.assertNotContains(authenticated, "Выйти")
+
+    def test_account_page_contains_profile_password_and_logout_actions(self):
+        user = User.objects.create_user(
+            username="account-user",
+            password="StrongPassword123!",
+        )
+        self.client.force_login(user)
+        response = self.client.get(reverse("users:profile"))
+        self.assertContains(response, "Сохранить изменения")
+        self.assertContains(response, reverse("users:password_change"))
+        self.assertContains(response, reverse("users:logout"))

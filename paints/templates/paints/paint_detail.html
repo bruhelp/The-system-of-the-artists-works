@@ -36,6 +36,8 @@
         {% if user.is_authenticated and paint.collection.artist.user_id == user.id or is_gallery_manager %}
             <a href="{% url 'paints:update' paint.pk %}"
                class="btn btn-primary">Редактировать</a>
+            <a href="{% url 'paints:archive' paint.pk %}"
+               class="btn btn-outline-warning">Снять с учёта</a>
             <a href="{% url 'paints:delete' paint.pk %}"
                class="btn btn-outline-danger">Удалить</a>
         {% endif %}

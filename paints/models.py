@@ -14,6 +14,14 @@ from .validators import validate_image_size
 class PaintQuerySet(models.QuerySet):
     """Запросы каталога произведений."""
 
+    def active(self):
+        """Вернуть работы, которые находятся в учёте."""
+        return self.filter(status=Paint.STATUS_ACTIVE)
+
+    def archived(self):
+        """Вернуть снятые с учёта работы."""
+        return self.filter(status=Paint.STATUS_ARCHIVED)
+
     def search(self, query):
         """Искать произведения по названию или автору."""
         if not query:
@@ -33,6 +41,13 @@ class PaintQuerySet(models.QuerySet):
 
 
 class Paint(models.Model):
+    STATUS_ACTIVE = "active"
+    STATUS_ARCHIVED = "archived"
+    STATUS_CHOICES = [
+        (STATUS_ACTIVE, "В учёте"),
+        (STATUS_ARCHIVED, "Снято с учёта"),
+    ]
+
     title = models.CharField(max_length=255, verbose_name="Название")
     artist = models.CharField(max_length=200, verbose_name="Автор")
     size = models.CharField(
@@ -92,6 +107,13 @@ class Paint(models.Model):
         db_index=False,
         verbose_name="Коллекция",
     )
+    status = models.CharField(
+        max_length=16,
+        choices=STATUS_CHOICES,
+        default=STATUS_ACTIVE,
+        db_index=True,
+        verbose_name="Статус учёта",
+    )
 
     objects = PaintQuerySet.as_manager()
 
@@ -107,6 +129,11 @@ class Paint(models.Model):
             models.CheckConstraint(
                 condition=Q(year__gte=1),
                 name="paint_year_positive",
+            ),
+            models.UniqueConstraint(
+                fields=["title", "artist", "year", "collection"],
+                condition=Q(status="active"),
+                name="paint_active_duplicate",
             ),
         ]
         indexes = [

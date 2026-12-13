@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.db.models import Avg, Count, Max, Min
+from django.db.models import Avg, Count, Max, Min, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
@@ -38,7 +38,10 @@ class CollectionListView(DataMixin, ListView):
 
     def get_queryset(self):
         return Collection.objects.select_related("artist").annotate(
-            paints_count=Count("paints")
+            paints_count=Count(
+                "paints",
+                filter=Q(paints__status=Paint.STATUS_ACTIVE),
+            )
         ).order_by("name")
 
 
@@ -53,9 +56,9 @@ class CollectionDetailView(DataMixin, DetailView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        paints = self.object.paints.select_related("collection").order_by(
-            "year", "title"
-        )
+        paints = self.object.paints.filter(
+            status=Paint.STATUS_ACTIVE
+        ).select_related("collection").order_by("year", "title")
         return self.get_mixin_context(
             context,
             paints=paints,
@@ -70,17 +73,20 @@ class CollectionStatisticsView(DataMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         collection_stats = Collection.objects.annotate(
-            paints_count=Count("paints")
+            paints_count=Count(
+                "paints",
+                filter=Q(paints__status=Paint.STATUS_ACTIVE),
+            )
         ).order_by("-paints_count", "name")
-        artist_stats = Paint.objects.values("artist").annotate(
+        artist_stats = Paint.objects.active().values("artist").annotate(
             paints_count=Count("pk"),
             first_year=Min("year"),
             last_year=Max("year"),
         ).order_by("-paints_count", "artist")
-        century_stats = Paint.objects.values("century").annotate(
+        century_stats = Paint.objects.active().values("century").annotate(
             paints_count=Count("pk")
         ).order_by("century")
-        totals = Paint.objects.aggregate(
+        totals = Paint.objects.active().aggregate(
             total=Count("pk"),
             average_year=Avg("year"),
             first_year=Min("year"),

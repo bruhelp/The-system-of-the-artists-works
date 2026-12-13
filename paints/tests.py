@@ -75,6 +75,10 @@ class GalleryPagesTests(TestCase):
             response.resolver_match.func.view_class, HomePageView
         )
         self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.context["title"],
+            "Система учёта работ художника",
+        )
         self.assertContains(response, "Система учёта работ художника")
         self.assertEqual(response.context["site_name"], "Арт-галерея")
         self.assertEqual(response.context["gallery_paints_count"], 2)
@@ -103,6 +107,74 @@ class GalleryPagesTests(TestCase):
         self.assertContains(response, "19")
         self.assertContains(response, "Масло")
         self.assertContains(response, self.collection.name)
+
+    def test_archiving_hides_paint_and_allows_adding_it_again(self):
+        user = get_user_model().objects.create_user(
+            username="archive-owner",
+            password="StrongPassword123!",
+        )
+        self.artist.user = user
+        self.artist.save()
+        self.client.force_login(user)
+        paint = Paint.objects.get(title="Демон сидящий")
+
+        confirm = self.client.get(f"/paints/{paint.pk}/archive/")
+        self.assertEqual(confirm.status_code, 200)
+        response = self.client.post(f"/paints/{paint.pk}/archive/")
+        self.assertRedirects(response, "/paints/")
+
+        paint.refresh_from_db()
+        self.assertEqual(paint.status, Paint.STATUS_ARCHIVED)
+        self.assertEqual(
+            self.client.get(paint.get_absolute_url()).status_code,
+            404,
+        )
+        catalog = self.client.get("/paints/", {"q": paint.title})
+        self.assertNotIn(
+            paint.pk,
+            [listed_paint.pk for listed_paint in catalog.context["paints"]],
+        )
+        self.assertEqual(
+            self.client.get("/").context["gallery_paints_count"],
+            1,
+        )
+        collection_page = self.client.get(
+            f"/collections/{self.collection.pk}/"
+        )
+        self.assertNotContains(collection_page, paint.title)
+        statistics = self.client.get("/collections/statistics/")
+        self.assertContains(statistics, "Всего произведений в каталоге: 1")
+        create_response = self.client.post(
+            "/paints/create/",
+            {
+                "title": paint.title,
+                "artist": paint.artist,
+                "year": str(paint.year),
+                "collection": str(paint.collection_id),
+                "image": "",
+            },
+        )
+        self.assertEqual(create_response.status_code, 302)
+        active_copy = Paint.objects.get(
+            title=paint.title,
+            status=Paint.STATUS_ACTIVE,
+        )
+        self.assertEqual(active_copy.status, Paint.STATUS_ACTIVE)
+
+    def test_other_user_cannot_archive_paint(self):
+        other_user = get_user_model().objects.create_user(
+            username="archive-other",
+            password="StrongPassword123!",
+        )
+        Artist.objects.create(name="Другой владелец", user=other_user)
+        self.client.force_login(other_user)
+        paint = Paint.objects.get(title="Демон сидящий")
+
+        response = self.client.post(f"/paints/{paint.pk}/archive/")
+
+        self.assertEqual(response.status_code, 404)
+        paint.refresh_from_db()
+        self.assertEqual(paint.status, Paint.STATUS_ACTIVE)
 
     def test_unknown_paint_returns_404(self):
         response = self.client.get("/paints/999/")

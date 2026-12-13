@@ -14,6 +14,50 @@ main {
     letter-spacing: 0.04em;
 }
 
+.profile-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin: auto 0 auto 0.75rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #8b7052;
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.profile-avatar:hover,
+.profile-avatar:focus-visible {
+    background: #6f563c;
+    color: #fff;
+}
+
+.account-container {
+    max-width: 1040px;
+}
+
+.account-profile-avatar {
+    width: 4.5rem;
+    height: 4.5rem;
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+.account-card {
+    border-radius: 1rem;
+}
+
+.account-security-icon,
+.account-success-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
 .page-title {
     margin-bottom: 1.5rem;
 }
