@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ title|default:"Произведение" }} — Арт-галерея{% endblock %}
+{% block content %}
+<h1 class="page-title">{{ title }}</h1>
+<form method="post" enctype="multipart/form-data" class="form-panel">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% if paint and paint.uploaded_image %}
+        <div class="mb-3">
+            <p class="form-label">Текущее загруженное изображение</p>
+            <img src="{{ paint.uploaded_image.url }}"
+                 alt="{{ paint.title }}" class="img-fluid artwork-image">
+        </div>
+    {% endif %}
+    {% for field in form %}
+        <div class="mb-3">
+            {{ field.label_tag }}
+            {{ field }}
+            {% if field.help_text %}
+                <div class="form-text">{{ field.help_text }}</div>
+            {% endif %}
+            {% for error in field.errors %}
+                <div class="invalid-feedback d-block">{{ error }}</div>
+            {% endfor %}
+        </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">
+        {% if paint %}Сохранить изменения{% else %}Добавить произведение{% endif %}
+    </button>
+    {% if paint %}
+        <a class="btn btn-outline-secondary"
+           href="{{ paint.get_absolute_url }}">Отмена</a>
+    {% else %}
+        <a class="btn btn-outline-secondary"
+           href="{% url 'paints:list' %}">Отмена</a>
+    {% endif %}
+</form>
+{% endblock %}

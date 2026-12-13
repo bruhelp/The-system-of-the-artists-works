@@ -1,0 +1,49 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center gap-2"
+           href="{% url 'homepage:index' %}">
+            <img src="{% static 'img/logo.svg' %}" alt="Логотип"
+                 width="34" height="34">
+            {{ site_name }}
+        </a>
+        <div class="navbar-nav">
+            <a class="nav-link" href="{% url 'homepage:index' %}">Главная</a>
+            <a class="nav-link" href="{% url 'paints:list' %}">Работы</a>
+            <a class="nav-link" href="{% url 'paints:search' %}">Поиск</a>
+            <a class="nav-link" href="{% url 'artists:list' %}">Художники</a>
+            <a class="nav-link" href="{% url 'collections:list' %}">
+                Коллекции
+            </a>
+            <a class="nav-link" href="{% url 'collections:statistics' %}">
+                Статистика
+            </a>
+            {% if user.is_authenticated %}
+                <span class="navbar-text text-light">
+                    {{ user.display_name|default:user.username }}
+                </span>
+                <a class="nav-link" href="{% url 'users:profile' %}">
+                    Мой профиль
+                </a>
+                <a class="nav-link" href="{% url 'users:password_change' %}">
+                    Сменить пароль
+                </a>
+                {% if is_gallery_manager %}
+                    <span class="badge text-bg-info align-self-center">
+                        Менеджер
+                    </span>
+                {% endif %}
+                <form method="post" action="{% url 'users:logout' %}">
+                    {% csrf_token %}
+                    <button class="nav-link border-0 bg-transparent"
+                            type="submit">Выйти</button>
+                </form>
+            {% else %}
+                <a class="nav-link" href="{% url 'users:login' %}">Войти</a>
+                <a class="nav-link" href="{% url 'users:register' %}">
+                    Регистрация
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</nav>

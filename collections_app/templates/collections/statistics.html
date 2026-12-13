@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ title|default:"Статистика" }} — Арт-галерея{% endblock %}
+{% block content %}
+<h1 class="page-title">Статистика арт-галереи</h1>
+<p class="lead">Всего произведений в каталоге: {{ total_paints }}</p>
+<p>Средний год создания: {{ average_year|floatformat:1|default:"—" }}</p>
+<p>Период работ: {{ first_year|default:"—" }}–{{ last_year|default:"—" }}</p>
+<h2 class="h4 mt-4">Количество работ по коллекциям</h2>
+<div class="list-group mb-4">
+    {% for item in collection_stats %}
+        <div class="list-group-item d-flex justify-content-between">
+            <span>{{ item.name }}</span>
+            <strong>{{ item.paints_count }}</strong>
+        </div>
+    {% empty %}
+        <p class="text-muted">Данные о коллекциях отсутствуют.</p>
+    {% endfor %}
+</div>
+<h2 class="h4">Произведения по художникам</h2>
+<div class="list-group">
+    {% for item in artist_stats %}
+        <div class="list-group-item">
+            <strong>{{ item.artist }}</strong>
+            <span class="text-muted"> — {{ item.paints_count }} работ,
+                {{ item.first_year }}–{{ item.last_year }} гг.</span>
+        </div>
+    {% empty %}
+        <p class="text-muted">Данные о художниках отсутствуют.</p>
+    {% endfor %}
+</div>
+
+<h2 class="h4 mt-4">Произведения по векам</h2>
+<ul class="list-group mb-4">
+    {% for item in century_stats %}
+        <li class="list-group-item d-flex justify-content-between">
+            <span>{{ item.century }} век</span>
+            <strong>{{ item.paints_count }}</strong>
+        </li>
+    {% empty %}
+        <li class="list-group-item text-muted">Нет данных.</li>
+    {% endfor %}
+</ul>
+{% endblock %}

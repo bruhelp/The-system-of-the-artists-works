@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Удаление произведения — Арт-галерея{% endblock %}
+{% block content %}
+<h1 class="page-title">Удаление произведения</h1>
+<p>Вы действительно хотите удалить «{{ paint.title }}»?</p>
+<form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Удалить</button>
+    <a class="btn btn-outline-secondary"
+       href="{{ paint.get_absolute_url }}">Отмена</a>
+</form>
+{% endblock %}

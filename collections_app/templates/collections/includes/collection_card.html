@@ -1,0 +1,14 @@
+<div class="col-md-6">
+    <article class="card h-100 artwork-card">
+        <div class="card-body">
+            <h2 class="h5 card-title"><a class="link-dark link-underline-opacity-0 link-underline-opacity-75-hover" href="{% url 'collections:detail' collection.id %}">{{ collection.name }}</a></h2>
+            <p class="card-text text-muted">
+                {{ collection.description|default:"Описание отсутствует." }}
+            </p>
+            <p class="text-muted">Художник: <a class="link-dark link-underline-opacity-0 link-underline-opacity-75-hover" href="{{ collection.artist.get_absolute_url }}">{{ collection.artist.name }}</a></p>
+            <p class="text-muted">Работ: {{ collection.paints_count }}</p>
+            <a href="{% url 'collections:detail' collection.id %}"
+               class="btn btn-outline-primary">Открыть коллекцию</a>
+        </div>
+    </article>
+</div>

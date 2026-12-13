@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ title|default:"Художники" }} — Арт-галерея{% include "includes/pagination.html" %}
+{% endblock %}
+{% block content %}
+<h1 class="page-title">Художники</h1>
+<div class="row g-3">
+    {% for artist in artists %}
+        <div class="col-md-6">
+            <article class="card h-100 artwork-card">
+                <div class="card-body">
+                    <h2 class="h5 card-title">
+                        <a href="{{ artist.get_absolute_url }}" class="link-dark link-underline-opacity-0 link-underline-opacity-75-hover">{{ artist.name }}</a>
+                    </h2>
+                    <p class="card-text text-muted">
+                        {{ artist.biography|default:"Биография пока не добавлена."|truncatewords:25 }}
+                    </p>
+                    <p class="text-muted">Коллекций: {{ artist.collections_count }}</p>
+                    <a href="{{ artist.get_absolute_url }}"
+                       class="btn btn-outline-primary">Профиль художника</a>
+                </div>
+            </article>
+        </div>
+    {% empty %}
+        <p class="text-muted">Художники пока не добавлены.</p>
+    {% endfor %}
+</div>
+{% include "includes/pagination.html" %}
+{% endblock %}

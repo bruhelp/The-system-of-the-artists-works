@@ -1,0 +1,68 @@
+[
+    {
+        "id": 1,
+        "title": "Демон сидящий",
+        "artist": "Михаил Александрович Врубель",
+        "size": "116.5 на 213.8",
+        "year": 1890,
+        "image": "https://artchive.ru/res/media/img/oy800/work/084/7582302.webp",
+        "technic": "Масло",
+        "material": "Холст",
+        "collection_id": 1
+    },
+    {
+        "id": 2,
+        "title": "Царевна-Лебедь",
+        "artist": "Михаил Александрович Врубель",
+        "size": "142.5 на 93.5",
+        "year": 1900,
+        "image": "https://artchive.ru/res/media/img/oy800/work/084/7582303.webp",
+        "technic": "Масло",
+        "material": "Холст",
+        "collection_id": 1
+    },
+    {
+        "id": 4,
+        "title": "Бурлаки на Волге",
+        "artist": "Илья Ефимович Репин",
+        "size": "131.5 на 281",
+        "year": 1873,
+        "image": "",
+        "technic": "Масло",
+        "material": "Холст",
+        "collection_id": 2
+    },
+    {
+        "id": 5,
+        "title": "Иван Грозный и сын его Иван",
+        "artist": "Илья Ефимович Репин",
+        "size": "199.5 на 254",
+        "year": 1885,
+        "image": "",
+        "technic": "Масло",
+        "material": "Холст",
+        "collection_id": 2
+    },
+    {
+        "id": 7,
+        "title": "Над вечным покоем",
+        "artist": "Исаак Ильич Левитан",
+        "size": "150 на 206",
+        "year": 1894,
+        "image": "",
+        "technic": "Масло",
+        "material": "Холст",
+        "collection_id": 3
+    },
+    {
+        "id": 10,
+        "title": "Девятый вал",
+        "artist": "Иван Константинович Айвазовский",
+        "size": "221 на 332",
+        "year": 1850,
+        "image": "",
+        "technic": "Масло",
+        "material": "Холст",
+        "collection_id": 4
+    }
+]

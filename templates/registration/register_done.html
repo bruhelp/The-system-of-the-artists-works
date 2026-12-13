@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Регистрация завершена{% endblock %}
+{% block content %}
+<h1 class="page-title">Регистрация завершена</h1>
+<p>Учётная запись создана. Теперь вы можете войти в систему.</p>
+<a class="btn btn-primary" href="{% url 'users:login' %}">
+    Перейти ко входу
+</a>
+{% endblock %}
