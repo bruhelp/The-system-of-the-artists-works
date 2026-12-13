@@ -2,18 +2,53 @@ import shutil
 import tempfile
 from pathlib import Path
 
+from django.core import mail
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from artists_app.models import Artist
+from .forms import CustomUserCreationForm, UserProfileForm
 
 
 User = get_user_model()
 
 
 class UserAccountTests(TestCase):
+    def test_account_forms_enforce_user_field_lengths(self):
+        long_display_name = "А" * 151
+        long_email = f"{'a' * 244}@example.com"
+
+        profile_form = UserProfileForm(
+            {
+                "display_name": long_display_name,
+                "email": "artist@example.com",
+            }
+        )
+        profile_email_form = UserProfileForm(
+            {
+                "display_name": "Художник",
+                "email": long_email,
+            }
+        )
+        registration_form = CustomUserCreationForm(
+            {
+                "username": "artist",
+                "display_name": "Художник",
+                "email": long_email,
+                "password1": "StrongPassword123!",
+                "password2": "StrongPassword123!",
+            }
+        )
+
+        self.assertFalse(profile_form.is_valid())
+        self.assertIn("display_name", profile_form.errors)
+        self.assertFalse(profile_email_form.is_valid())
+        self.assertIn("email", profile_email_form.errors)
+        self.assertFalse(registration_form.is_valid())
+        self.assertIn("email", registration_form.errors)
+
     def test_registration_creates_user_artist_and_done_page(self):
         response = self.client.post(
             reverse("users:register"),
@@ -97,7 +132,77 @@ class UserAccountTests(TestCase):
             response,
             reverse("users:password_reset_done"),
         )
+        done_page = self.client.get(reverse("users:password_reset_done"))
+        self.assertContains(done_page, "Проверьте почту")
         self.assertTrue(list(Path(email_dir).glob("*.log")))
+
+    def test_password_reset_creates_directory_without_matching_account(self):
+        email_dir = Path(tempfile.mkdtemp()) / "sent_emails"
+        self.addCleanup(
+            shutil.rmtree,
+            email_dir.parent,
+            ignore_errors=True,
+        )
+
+        with override_settings(
+            EMAIL_BACKEND="django.core.mail.backends.filebased.EmailBackend",
+            EMAIL_FILE_PATH=email_dir,
+        ):
+            response = self.client.post(
+                reverse("users:password_reset"),
+                {"email": "not-registered@example.com"},
+            )
+
+        self.assertRedirects(
+            response,
+            reverse("users:password_reset_done"),
+        )
+        self.assertTrue(email_dir.is_dir())
+        self.assertEqual(list(email_dir.iterdir()), [])
+
+    def test_password_reset_token_changes_password(self):
+        user = User.objects.create_user(
+            username="token-reset-user",
+            password="OriginalPassword123!",
+            email="token-reset@example.com",
+        )
+
+        with override_settings(
+            EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend"
+        ):
+            response = self.client.post(
+                reverse("users:password_reset"),
+                {"email": user.email},
+            )
+
+        self.assertRedirects(
+            response,
+            reverse("users:password_reset_done"),
+        )
+        reset_link = next(
+            part
+            for part in mail.outbox[0].body.split()
+            if "/users/reset/" in part
+        )
+        response = self.client.get(reset_link)
+        self.assertEqual(response.status_code, 302)
+
+        response = self.client.get(response.url)
+        self.assertEqual(response.status_code, 200)
+        response = self.client.post(
+            response.request["PATH_INFO"],
+            {
+                "new_password1": "NewStrongPassword456!",
+                "new_password2": "NewStrongPassword456!",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("users:password_reset_complete"),
+        )
+        user.refresh_from_db()
+        self.assertTrue(user.check_password("NewStrongPassword456!"))
 
     def test_gallery_editors_group_has_management_permissions(self):
         group = Group.objects.get(name="Редакторы галереи")

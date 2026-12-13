@@ -7,6 +7,7 @@ from PIL import Image
 
 from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import Client, TestCase, override_settings
 
@@ -175,6 +176,57 @@ class GalleryPagesTests(TestCase):
         self.assertEqual(response.status_code, 404)
         paint.refresh_from_db()
         self.assertEqual(paint.status, Paint.STATUS_ACTIVE)
+
+    def test_gallery_editor_can_update_another_users_paint(self):
+        editor = get_user_model().objects.create_user(
+            username="gallery-editor",
+            password="StrongPassword123!",
+        )
+        editor.groups.add(Group.objects.get(name="Редакторы галереи"))
+        self.client.force_login(editor)
+        paint = Paint.objects.get(title="Демон сидящий")
+
+        response = self.client.post(
+            f"/paints/{paint.pk}/edit/",
+            {
+                "title": "Изменено редактором",
+                "artist": paint.artist,
+                "year": str(paint.year),
+                "collection": str(self.collection.pk),
+                "size": paint.size,
+                "technic": paint.technic,
+                "material": paint.material,
+                "image": paint.image,
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        paint.refresh_from_db()
+        self.assertEqual(paint.title, "Изменено редактором")
+
+    def test_user_cannot_create_paint_in_another_users_collection(self):
+        user = get_user_model().objects.create_user(
+            username="foreign-collection-user",
+            password="StrongPassword123!",
+        )
+        Artist.objects.create(name="Свой профиль", user=user)
+        self.client.force_login(user)
+        paint_count = Paint.objects.count()
+
+        response = self.client.post(
+            "/paints/create/",
+            {
+                "title": "Чужая коллекция",
+                "artist": "Художник",
+                "year": "2022",
+                "collection": str(self.collection.pk),
+                "image": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form"].has_error("collection"))
+        self.assertEqual(Paint.objects.count(), paint_count)
 
     def test_unknown_paint_returns_404(self):
         response = self.client.get("/paints/999/")

@@ -1,3 +1,6 @@
+from pathlib import Path
+
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.views import LoginView, PasswordResetView
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -58,6 +61,14 @@ class GalleryPasswordResetView(PasswordResetView):
     """Отправить письмо сброса через текущий почтовый backend."""
 
     def form_valid(self, form):
+        if (
+            settings.EMAIL_BACKEND
+            == "django.core.mail.backends.filebased.EmailBackend"
+        ):
+            Path(settings.EMAIL_FILE_PATH).mkdir(
+                parents=True,
+                exist_ok=True,
+            )
         form.save(
             subject_template_name=self.subject_template_name,
             email_template_name=self.email_template_name,

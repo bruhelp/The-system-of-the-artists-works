@@ -11,6 +11,7 @@ from .models import User
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(
         required=True,
+        max_length=254,
         label="Электронная почта",
         widget=forms.EmailInput(attrs={"class": "form-control"}),
     )
@@ -33,11 +34,13 @@ class CustomUserCreationForm(UserCreationForm):
 
 class UserProfileForm(forms.ModelForm):
     display_name = forms.CharField(
+        max_length=150,
         required=True,
         label="Имя для отображения",
         widget=forms.TextInput(attrs={"class": "form-control"}),
     )
     email = forms.EmailField(
+        max_length=254,
         required=True,
         label="Электронная почта",
         widget=forms.EmailInput(attrs={"class": "form-control"}),
